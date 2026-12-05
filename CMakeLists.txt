@@ -11,6 +11,7 @@ add_executable(DistributedRayTracer src/main.cpp
         include/rt/image.hpp
         src/ppm_writer.cpp
         include/rt/ppm_writer.hpp
+        include/rt/ray.hpp
 )
 
 target_include_directories(DistributedRayTracer PRIVATE include)
