@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 4.2)
-project(DistributedRayTracer)
+project(DistributedRayTracer LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_executable(DistributedRayTracer src/main.cpp)
+add_executable(DistributedRayTracer src/main.cpp
+        include/rt/Vec3.hpp)
+
+target_include_directories(DistributedRayTracer PRIVATE include)
