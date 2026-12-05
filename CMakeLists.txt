@@ -3,4 +3,4 @@ project(DistributedRayTracer)
 
 set(CMAKE_CXX_STANDARD 20)
 
-add_executable(DistributedRayTracer main.cpp)
+add_executable(DistributedRayTracer src/main.cpp)
