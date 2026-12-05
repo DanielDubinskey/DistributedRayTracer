@@ -6,6 +6,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_executable(DistributedRayTracer src/main.cpp
-        include/rt/Vec3.hpp)
+        include/rt/vec3.hpp
+        include/rt/color.hpp
+        include/rt/image.hpp
+)
 
 target_include_directories(DistributedRayTracer PRIVATE include)
