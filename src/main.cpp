@@ -171,7 +171,35 @@ void testSphere() {
 
     std::cout << "[PASS] Sphere operations\n";
 }
+void testIntersectionDistance() {
+    const rt::Sphere sphere{{0, 0, -1}, 0.5};
 
+    // Closest intersection
+    auto hit = sphere.hit(rt::Ray{{0, 0, 0}, {0, 0, -1}});
+    assert(hit.has_value());
+    assert(almostEqual(hit.value(), 0.5));
+
+    // Ray originating inside the sphere
+    hit = sphere.hit(rt::Ray{{0, 0, -1}, {1, 0, 0}});
+    assert(hit.has_value());
+    assert(almostEqual(hit.value(), 0.5));
+
+    // Non-normalized direction
+    hit = sphere.hit(rt::Ray{{0, 0, 0}, {0, 0, -2}});
+    assert(hit.has_value());
+    assert(almostEqual(hit.value(), 0.25));
+
+    // Tangent
+    hit = sphere.hit(rt::Ray{{0.5, 0, 0}, {0, 0, -1}});
+    assert(hit.has_value());
+    assert(almostEqual(hit.value(), 1.0));
+
+    // Miss
+    hit = sphere.hit(rt::Ray{{0, 0, 0}, {0, 1, 0}});
+    assert(!hit.has_value());
+
+    std::cout << "[PASS] Intersection distances\n";
+}
 
 int main() {
     generateSkyBackground();

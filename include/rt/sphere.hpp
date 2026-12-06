@@ -6,6 +6,7 @@
 #define DISTRIBUTEDRAYTRACER_SPHERE_HPP
 #include "Vec3.hpp"
 #include <cmath>
+#include <optional>
 #include <stdexcept>
 #include "ray.hpp"
 
@@ -26,7 +27,7 @@ namespace rt {
         [[nodiscard]] constexpr Vec3 getCenter() const noexcept { return center; }
         [[nodiscard]] constexpr double getRadius() const noexcept { return radius; }
 
-        [[nodiscard]] bool hit(const Ray& ray) const noexcept{
+        [[nodiscard]] std::optional<double> hit(const Ray& ray) const noexcept{
             const Vec3 oc = ray.getOrigin() - center;
             const double a = ray.getDirection().lengthSquared();
             const double b = 2.0 * oc.dot(ray.getDirection());
@@ -34,7 +35,7 @@ namespace rt {
 
             const double discriminant = b*b - 4*a*c;
             if (discriminant < 0 || a == 0) {
-                return false;
+                return std::nullopt;
             }
 
             const double sqrtD = std::sqrt(discriminant);
@@ -42,7 +43,17 @@ namespace rt {
             const double t1 = (-b - sqrtD) / (2.0 * a);
             const double t2 = (-b + sqrtD) / (2.0 * a);
 
-            return t1 > 0.0 || t2 > 0.0;
+            if (t1>0) {
+                return t1;
+            }
+            else if (t2>0) {
+                return t2;
+            }
+            return std::nullopt;
+        }
+
+        [[nodiscard]] constexpr Vec3 normalAt(const Vec3& point) const noexcept{
+            return (point - center)/radius;
         }
 
     };
