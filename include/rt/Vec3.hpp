@@ -64,7 +64,7 @@ namespace rt {
             return *this;
         }
         [[nodiscard]] constexpr double lengthSquared() const noexcept {
-            return (x*x + y*y + z*z);
+            return dot(*this);
         }
         [[nodiscard]] double length() const noexcept {
             return std::sqrt(lengthSquared());
@@ -73,11 +73,17 @@ namespace rt {
         [[nodiscard]]  Vec3 normalized() const {
             return *this/length();
         }
+
+        [[nodiscard]] constexpr double dot(const Vec3& other) const noexcept {
+            return x*other.x + y*other.y + z*other.z;
+        }
+
     };
 
     constexpr  Vec3 operator*(double const scalar, const Vec3& right) noexcept{
         return right * scalar;
     }
+
 }
 
 #endif //DISTRIBUTEDRAYTRACER_VEC3_H

@@ -114,7 +114,23 @@ void generateSkyBackground() {
     std::cout << "[PASS] Sky background generated\n";
 }
 
+void testDotProduct() {
+    constexpr rt::Vec3 a{1, 2, 3};
+    constexpr rt::Vec3 b{4, 5, 6};
+    constexpr rt::Vec3 x{1, 0, 0};
+    constexpr rt::Vec3 y{0, 1, 0};
+
+    static_assert(a.dot(b) == 32.0);
+    static_assert(a.dot(b) == b.dot(a));
+    static_assert(x.dot(y) == 0.0);
+    static_assert(x.dot(-x) == -1.0);
+    static_assert(a.dot(rt::Vec3{}) == 0.0);
+    static_assert(a.lengthSquared() == 14.0);
+
+    std::cout << "[PASS] Dot product\n";
+}
+
 int main() {
-    generateSkyBackground();
+    testDotProduct();
     return 0;
 }
