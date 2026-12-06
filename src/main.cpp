@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include "rt/Vec3.hpp"
 #include "rt/camera.hpp"
+#include "rt/hittable_list.hpp"
 #include "rt/image.hpp"
 #include "rt/ppm_writer.hpp"
 #include "rt/renderer.hpp"
@@ -164,8 +165,100 @@ void testIntersectionInterval() {
 
     std::cout << "[PASS] Intersection intervals\n";
 }
+void renderScene() {
+    constexpr std::size_t width = 640;
+    constexpr std::size_t height = 360;
+
+    rt::Image image{width, height};
+    const rt::Camera camera{width, height};
+
+    rt::HittableList world;
+
+    world.add(std::make_unique<rt::Sphere>(
+        rt::Vec3{0, 0, -1}, 0.5));
+
+    world.add(std::make_unique<rt::Sphere>(
+        rt::Vec3{-1, 0, -2}, 0.5));
+
+    world.add(std::make_unique<rt::Sphere>(
+        rt::Vec3{1, 0, -2}, 0.5));
+
+    world.add(std::make_unique<rt::Sphere>(
+        rt::Vec3{0, -100.5, -1}, 100.0));
+
+    for (std::size_t y = 0; y < height; ++y) {
+        for (std::size_t x = 0; x < width; ++x) {
+            const rt::Ray ray = camera.getRay(x, y);
+            const rt::Color color = rt::rayColor(ray, world);
+
+            image.setPixel(x, y, color);
+        }
+    }
+
+    rt::writePPM(image, "scene.ppm");
+
+    std::cout << "[PASS] Scene rendered successfully\n";
+}
+void testHittableList() {
+    rt::HittableList world;
+
+    const rt::Ray ray{{0, 0, 0}, {0, 0, -1}};
+
+    // Empty world
+    assert(!world.hit(ray, 0.001, 100.0));
+
+    // Add distant sphere first
+    world.add(std::make_unique<rt::Sphere>(
+        rt::Vec3{0, 0, -5}, 1.0));
+
+    // Add closer sphere
+    world.add(std::make_unique<rt::Sphere>(
+        rt::Vec3{0, 0, -2}, 0.5));
+
+    auto hit = world.hit(ray, 0.001, 100.0);
+
+    assert(hit.has_value());
+    assert(almostEqual(hit->t, 1.5));
+
+    // Reverse insertion order
+    world.clear();
+
+    world.add(std::make_unique<rt::Sphere>(
+        rt::Vec3{0, 0, -2}, 0.5));
+
+    world.add(std::make_unique<rt::Sphere>(
+        rt::Vec3{0, 0, -5}, 1.0));
+
+    hit = world.hit(ray, 0.001, 100.0);
+
+    assert(hit.has_value());
+    assert(almostEqual(hit->t, 1.5));
+
+    // Exclude closer sphere
+    hit = world.hit(ray, 3.0, 100.0);
+
+    assert(hit.has_value());
+    assert(almostEqual(hit->t, 4.0));
+
+    // Clear collection
+    world.clear();
+    assert(!world.hit(ray, 0.001, 100.0));
+
+    // Reject null pointers
+    bool exceptionThrown = false;
+
+    try {
+        world.add(nullptr);
+    } catch (const std::invalid_argument&) {
+        exceptionThrown = true;
+    }
+
+    assert(exceptionThrown);
+
+    std::cout << "[PASS] HittableList operations\n";
+}
 
 int main() {
-    testIntersectionInterval();
+    testHittableList();
     return 0;
 }

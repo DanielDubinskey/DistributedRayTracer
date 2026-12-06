@@ -3,11 +3,10 @@
 //
 
 #include "../include/rt/renderer.hpp"
+#include "rt/hittable.hpp"
 
-#include "rt/sphere.hpp"
-
-rt::Color rt::rayColor(const Ray &ray, const Sphere& sphere) {
-    if (const auto record = sphere.hit(ray, 0.001, std::numeric_limits<double>::infinity())) {
+rt::Color rt::rayColor(const Ray &ray, const Hittable& object) {
+    if (const auto record = object.hit(ray, 0.001, std::numeric_limits<double>::infinity())) {
         return (record->normal + Vec3(1,1,1))/2;
 
     }

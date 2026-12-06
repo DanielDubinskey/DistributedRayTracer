@@ -10,7 +10,7 @@
 
 
 namespace rt {
-    [[nodiscard]] Color rayColor(const Ray& ray, const Sphere& sphere);
+    [[nodiscard]] Color rayColor(const Ray& ray, const Hittable& object);
 }
 
 

@@ -17,6 +17,8 @@ add_executable(DistributedRayTracer src/main.cpp
         include/rt/renderer.hpp
         include/rt/sphere.hpp
         include/rt/hit_record.hpp
+        include/rt/hittable.hpp
+        include/rt/hittable_list.hpp
 )
 
 target_include_directories(DistributedRayTracer PRIVATE include)

@@ -8,12 +8,12 @@
 #include <cmath>
 #include <optional>
 #include <stdexcept>
-
+#include "hittable.hpp"
 #include "hit_record.hpp"
 #include "ray.hpp"
 
 namespace rt {
-    class Sphere {
+    class Sphere : public Hittable {
     private:
         Vec3 center;
         double radius;
@@ -29,7 +29,7 @@ namespace rt {
         [[nodiscard]] constexpr Vec3 getCenter() const noexcept { return center; }
         [[nodiscard]] constexpr double getRadius() const noexcept { return radius; }
 
-        [[nodiscard]] std::optional<HitRecord> hit(const Ray& ray, double tMin, double tMax) const noexcept{
+        [[nodiscard]] std::optional<HitRecord> hit(const Ray& ray, const double tMin, const double tMax) const noexcept override{
             const Vec3 oc = ray.getOrigin() - center;
             const double a = ray.getDirection().lengthSquared();
             const double b = 2.0 * oc.dot(ray.getDirection());
