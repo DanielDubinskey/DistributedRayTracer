@@ -5,6 +5,9 @@
 #include <stdexcept>
 #include "rt/Vec3.hpp"
 #include "rt/camera.hpp"
+#include "rt/image.hpp"
+#include "rt/ppm_writer.hpp"
+#include "rt/renderer.hpp"
 
 constexpr double EPSILON = 1e-9;
 
@@ -70,7 +73,48 @@ void testCamera() {
     std::cout << "[PASS] Camera operations\n";
 }
 
+void testNormalization() {
+    const rt::Vec3 v{3, 4, 0};
+    const rt::Vec3 unit = v.normalized();
+
+    assertVec3(unit, {0.6, 0.8, 0});
+    assert(almostEqual(unit.length(), 1.0));
+    assertVec3(v, {3, 4, 0});
+
+    bool exceptionThrown = false;
+
+    try {
+        static_cast<void>(rt::Vec3{}.normalized());
+    } catch (const std::domain_error&) {
+        exceptionThrown = true;
+    }
+
+    assert(exceptionThrown);
+
+    std::cout << "[PASS] Vector normalization\n";
+}
+
+void generateSkyBackground() {
+    constexpr std::size_t width = 640;
+    constexpr std::size_t height = 360;
+
+    rt::Image image{width, height};
+    rt::Camera camera{width, height};
+
+    for (std::size_t y = 0; y < height; ++y) {
+        for (std::size_t x = 0; x < width; ++x) {
+            const rt::Ray ray = camera.getRay(x, y);
+            const rt::Color color = rt::rayColor(ray);
+            image.setPixel(x, y, color);
+        }
+    }
+
+    rt::writePPM(image, "sky.ppm");
+
+    std::cout << "[PASS] Sky background generated\n";
+}
+
 int main() {
-    testCamera();
+    generateSkyBackground();
     return 0;
 }

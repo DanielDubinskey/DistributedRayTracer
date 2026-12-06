@@ -69,6 +69,10 @@ namespace rt {
         [[nodiscard]] double length() const noexcept {
             return std::sqrt(lengthSquared());
         }
+
+        [[nodiscard]]  Vec3 normalized() const {
+            return *this/length();
+        }
     };
 
     constexpr  Vec3 operator*(double const scalar, const Vec3& right) noexcept{
