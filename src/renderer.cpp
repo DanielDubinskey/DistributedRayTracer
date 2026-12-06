@@ -7,10 +7,8 @@
 #include "rt/sphere.hpp"
 
 rt::Color rt::rayColor(const Ray &ray, const Sphere& sphere) {
-    if (const std::optional<double> intersection = sphere.hit(ray)) {
-        const Vec3 intersectionPoint = ray.at(*intersection);
-        const Vec3 normal = sphere.normalAt(intersectionPoint);
-        return (normal + Vec3(1,1,1))/2;
+    if (const std::optional<HitRecord> record = sphere.hit(ray)) {
+        return (record->normal + Vec3(1,1,1))/2;
 
     }
     const Vec3 dirNormalized(ray.getDirection().normalized());

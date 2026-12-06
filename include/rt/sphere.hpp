@@ -8,6 +8,8 @@
 #include <cmath>
 #include <optional>
 #include <stdexcept>
+
+#include "hit_record.hpp"
 #include "ray.hpp"
 
 namespace rt {
@@ -27,7 +29,7 @@ namespace rt {
         [[nodiscard]] constexpr Vec3 getCenter() const noexcept { return center; }
         [[nodiscard]] constexpr double getRadius() const noexcept { return radius; }
 
-        [[nodiscard]] std::optional<double> hit(const Ray& ray) const noexcept{
+        [[nodiscard]] std::optional<HitRecord> hit(const Ray& ray) const noexcept{
             const Vec3 oc = ray.getOrigin() - center;
             const double a = ray.getDirection().lengthSquared();
             const double b = 2.0 * oc.dot(ray.getDirection());
@@ -43,13 +45,19 @@ namespace rt {
             const double t1 = (-b - sqrtD) / (2.0 * a);
             const double t2 = (-b + sqrtD) / (2.0 * a);
 
-            if (t1>0) {
-                return t1;
+            if (t1<=0 && t2<=0) {
+                return std::nullopt;
             }
-            else if (t2>0) {
-                return t2;
+            const double t = (t1 > 0.0) ? t1 : t2;
+
+            if (!(t > 0.0) || !std::isfinite(t)) {
+                return std::nullopt;
             }
-            return std::nullopt;
+
+            const Vec3 point = ray.at(t);
+
+            return HitRecord{t, point, normalAt(point)};
+
         }
 
         [[nodiscard]] constexpr Vec3 normalAt(const Vec3& point) const noexcept{

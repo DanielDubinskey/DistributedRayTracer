@@ -171,37 +171,50 @@ void testSphere() {
 
     std::cout << "[PASS] Sphere operations\n";
 }
-void testIntersectionDistance() {
+void testHitRecord() {
     const rt::Sphere sphere{{0, 0, -1}, 0.5};
 
-    // Closest intersection
+    // Direct intersection
     auto hit = sphere.hit(rt::Ray{{0, 0, 0}, {0, 0, -1}});
+
     assert(hit.has_value());
-    assert(almostEqual(hit.value(), 0.5));
+    assert(almostEqual(hit->t, 0.5));
+    assertVec3(hit->point, {0, 0, -0.5});
+    assertVec3(hit->normal, {0, 0, 1});
 
     // Ray originating inside the sphere
     hit = sphere.hit(rt::Ray{{0, 0, -1}, {1, 0, 0}});
-    assert(hit.has_value());
-    assert(almostEqual(hit.value(), 0.5));
 
-    // Non-normalized direction
+    assert(hit.has_value());
+    assert(almostEqual(hit->t, 0.5));
+    assertVec3(hit->point, {0.5, 0, -1});
+    assertVec3(hit->normal, {1, 0, 0});
+
+    // Verify unit normal
+    assert(almostEqual(hit->normal.length(), 1.0));
+
+    // Non-normalized ray
     hit = sphere.hit(rt::Ray{{0, 0, 0}, {0, 0, -2}});
-    assert(hit.has_value());
-    assert(almostEqual(hit.value(), 0.25));
 
-    // Tangent
-    hit = sphere.hit(rt::Ray{{0.5, 0, 0}, {0, 0, -1}});
     assert(hit.has_value());
-    assert(almostEqual(hit.value(), 1.0));
+    assert(almostEqual(hit->t, 0.25));
+    assertVec3(hit->point, {0, 0, -0.5});
+
+    // Tangent ray
+    hit = sphere.hit(rt::Ray{{0.5, 0, 0}, {0, 0, -1}});
+
+    assert(hit.has_value());
+    assert(almostEqual(hit->t, 1.0));
+    assertVec3(hit->normal, {1, 0, 0});
 
     // Miss
     hit = sphere.hit(rt::Ray{{0, 0, 0}, {0, 1, 0}});
     assert(!hit.has_value());
 
-    std::cout << "[PASS] Intersection distances\n";
+    std::cout << "[PASS] HitRecord operations\n";
 }
 
 int main() {
-    generateSkyBackground();
+    testHitRecord();
     return 0;
 }
