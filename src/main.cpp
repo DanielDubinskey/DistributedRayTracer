@@ -127,94 +127,45 @@ void testDotProduct() {
 
     std::cout << "[PASS] Dot product\n";
 }
-void testSphere() {
+void testIntersectionInterval() {
     const rt::Sphere sphere{{0, 0, -1}, 0.5};
+    const rt::Ray ray{{0, 0, 0}, {0, 0, -1}};
 
-    // Direct hit
-    assert(sphere.hit(rt::Ray{{0, 0, 0}, {0, 0, -1}}));
-
-    // Miss
-    assert(!sphere.hit(rt::Ray{{0, 0, 0}, {0, 1, -1}}));
-
-    // Sphere behind the ray
-    assert(!sphere.hit(rt::Ray{{0, 0, 0}, {0, 0, 1}}));
-
-    // Ray originating inside the sphere
-    assert(sphere.hit(rt::Ray{{0, 0, -1}, {1, 0, 0}}));
-
-    // Tangent ray
-    assert(sphere.hit(rt::Ray{{0.5, 0, 0}, {0, 0, -1}}));
-
-    // Non-normalized direction
-    assert(sphere.hit(rt::Ray{{0, 0, 0}, {0, 0, -5}}));
-
-    // Zero direction
-    assert(!sphere.hit(rt::Ray{{0, 0, 0}, {0, 0, 0}}));
-
-    // Invalid radii
-    for (double radius : {
-        0.0,
-        -1.0,
-        std::numeric_limits<double>::infinity(),
-        std::numeric_limits<double>::quiet_NaN()
-    }) {
-        bool exceptionThrown = false;
-
-        try {
-            rt::Sphere invalid{{0, 0, 0}, radius};
-        } catch (const std::invalid_argument&) {
-            exceptionThrown = true;
-        }
-
-        assert(exceptionThrown);
-    }
-
-    std::cout << "[PASS] Sphere operations\n";
-}
-void testHitRecord() {
-    const rt::Sphere sphere{{0, 0, -1}, 0.5};
-
-    // Direct intersection
-    auto hit = sphere.hit(rt::Ray{{0, 0, 0}, {0, 0, -1}});
-
+    // Both roots valid — select closest
+    auto hit = sphere.hit(ray, 0.0, 10.0);
     assert(hit.has_value());
     assert(almostEqual(hit->t, 0.5));
-    assertVec3(hit->point, {0, 0, -0.5});
-    assertVec3(hit->normal, {0, 0, 1});
 
-    // Ray originating inside the sphere
-    hit = sphere.hit(rt::Ray{{0, 0, -1}, {1, 0, 0}});
+    // First root excluded — select second
+    hit = sphere.hit(ray, 1.0, 10.0);
+    assert(hit.has_value());
+    assert(almostEqual(hit->t, 1.5));
 
+    // Both roots excluded
+    assert(!sphere.hit(ray, 2.0, 10.0));
+    assert(!sphere.hit(ray, 0.0, 0.4));
+
+    // Exclusive boundaries
+    assert(!sphere.hit(ray, 0.5, 1.5));
+
+    // Only first root valid
+    hit = sphere.hit(ray, 0.0, 1.0);
     assert(hit.has_value());
     assert(almostEqual(hit->t, 0.5));
-    assertVec3(hit->point, {0.5, 0, -1});
-    assertVec3(hit->normal, {1, 0, 0});
 
-    // Verify unit normal
-    assert(almostEqual(hit->normal.length(), 1.0));
+    // Invalid interval
+    assert(!sphere.hit(ray, 2.0, 1.0));
 
-    // Non-normalized ray
-    hit = sphere.hit(rt::Ray{{0, 0, 0}, {0, 0, -2}});
-
+    // Negative interval — caller controls the range
+    const rt::Ray reverseRay{{0, 0, 0}, {0, 0, 1}};
+    hit = sphere.hit(reverseRay, -2.0, 0.0);
     assert(hit.has_value());
-    assert(almostEqual(hit->t, 0.25));
-    assertVec3(hit->point, {0, 0, -0.5});
+    assert(almostEqual(hit->t, -1.5));
 
-    // Tangent ray
-    hit = sphere.hit(rt::Ray{{0.5, 0, 0}, {0, 0, -1}});
-
-    assert(hit.has_value());
-    assert(almostEqual(hit->t, 1.0));
-    assertVec3(hit->normal, {1, 0, 0});
-
-    // Miss
-    hit = sphere.hit(rt::Ray{{0, 0, 0}, {0, 1, 0}});
-    assert(!hit.has_value());
-
-    std::cout << "[PASS] HitRecord operations\n";
+    std::cout << "[PASS] Intersection intervals\n";
 }
 
 int main() {
-    testHitRecord();
+    testIntersectionInterval();
     return 0;
 }

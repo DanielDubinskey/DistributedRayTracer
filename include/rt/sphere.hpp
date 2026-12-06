@@ -29,7 +29,7 @@ namespace rt {
         [[nodiscard]] constexpr Vec3 getCenter() const noexcept { return center; }
         [[nodiscard]] constexpr double getRadius() const noexcept { return radius; }
 
-        [[nodiscard]] std::optional<HitRecord> hit(const Ray& ray) const noexcept{
+        [[nodiscard]] std::optional<HitRecord> hit(const Ray& ray, double tMin, double tMax) const noexcept{
             const Vec3 oc = ray.getOrigin() - center;
             const double a = ray.getDirection().lengthSquared();
             const double b = 2.0 * oc.dot(ray.getDirection());
@@ -45,13 +45,15 @@ namespace rt {
             const double t1 = (-b - sqrtD) / (2.0 * a);
             const double t2 = (-b + sqrtD) / (2.0 * a);
 
-            if (t1<=0 && t2<=0) {
-                return std::nullopt;
-            }
-            const double t = (t1 > 0.0) ? t1 : t2;
 
-            if (!(t > 0.0) || !std::isfinite(t)) {
-                return std::nullopt;
+            double t = t1;
+
+            if (!(tMin < t && t < tMax)) {
+                t = t2;
+
+                if (!(tMin < t && t < tMax)) {
+                    return std::nullopt;
+                }
             }
 
             const Vec3 point = ray.at(t);

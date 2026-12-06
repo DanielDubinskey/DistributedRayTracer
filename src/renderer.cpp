@@ -7,7 +7,7 @@
 #include "rt/sphere.hpp"
 
 rt::Color rt::rayColor(const Ray &ray, const Sphere& sphere) {
-    if (const std::optional<HitRecord> record = sphere.hit(ray)) {
+    if (const auto record = sphere.hit(ray, 0.001, std::numeric_limits<double>::infinity())) {
         return (record->normal + Vec3(1,1,1))/2;
 
     }
