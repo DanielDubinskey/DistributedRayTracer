@@ -6,10 +6,11 @@
 #define DISTRIBUTEDRAYTRACER_RENDERER_HPP
 #include "color.hpp"
 #include "ray.hpp"
+#include "sphere.hpp"
 
 
 namespace rt {
-    [[nodiscard]] Color rayColor(const Ray& ray);
+    [[nodiscard]] Color rayColor(const Ray& ray, const Sphere& sphere);
 }
 
 

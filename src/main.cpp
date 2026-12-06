@@ -8,19 +8,18 @@
 #include "rt/image.hpp"
 #include "rt/ppm_writer.hpp"
 #include "rt/renderer.hpp"
+#include "rt/sphere.hpp"
 
 constexpr double EPSILON = 1e-9;
 
 bool almostEqual(double a, double b) {
     return std::abs(a - b) < EPSILON;
 }
-
 void assertVec3(const rt::Vec3& actual, const rt::Vec3& expected) {
     assert(almostEqual(actual.x, expected.x));
     assert(almostEqual(actual.y, expected.y));
     assert(almostEqual(actual.z, expected.z));
 }
-
 void testCamera() {
     const rt::Camera camera{3, 3};
 
@@ -72,7 +71,6 @@ void testCamera() {
 
     std::cout << "[PASS] Camera operations\n";
 }
-
 void testNormalization() {
     const rt::Vec3 v{3, 4, 0};
     const rt::Vec3 unit = v.normalized();
@@ -93,7 +91,6 @@ void testNormalization() {
 
     std::cout << "[PASS] Vector normalization\n";
 }
-
 void generateSkyBackground() {
     constexpr std::size_t width = 640;
     constexpr std::size_t height = 360;
@@ -101,10 +98,12 @@ void generateSkyBackground() {
     rt::Image image{width, height};
     rt::Camera camera{width, height};
 
+    const rt::Sphere sphere{{0, 0, -1}, 0.5};
+
     for (std::size_t y = 0; y < height; ++y) {
         for (std::size_t x = 0; x < width; ++x) {
             const rt::Ray ray = camera.getRay(x, y);
-            const rt::Color color = rt::rayColor(ray);
+            const rt::Color color = rt::rayColor(ray, sphere);
             image.setPixel(x, y, color);
         }
     }
@@ -113,7 +112,6 @@ void generateSkyBackground() {
 
     std::cout << "[PASS] Sky background generated\n";
 }
-
 void testDotProduct() {
     constexpr rt::Vec3 a{1, 2, 3};
     constexpr rt::Vec3 b{4, 5, 6};
@@ -129,8 +127,53 @@ void testDotProduct() {
 
     std::cout << "[PASS] Dot product\n";
 }
+void testSphere() {
+    const rt::Sphere sphere{{0, 0, -1}, 0.5};
+
+    // Direct hit
+    assert(sphere.hit(rt::Ray{{0, 0, 0}, {0, 0, -1}}));
+
+    // Miss
+    assert(!sphere.hit(rt::Ray{{0, 0, 0}, {0, 1, -1}}));
+
+    // Sphere behind the ray
+    assert(!sphere.hit(rt::Ray{{0, 0, 0}, {0, 0, 1}}));
+
+    // Ray originating inside the sphere
+    assert(sphere.hit(rt::Ray{{0, 0, -1}, {1, 0, 0}}));
+
+    // Tangent ray
+    assert(sphere.hit(rt::Ray{{0.5, 0, 0}, {0, 0, -1}}));
+
+    // Non-normalized direction
+    assert(sphere.hit(rt::Ray{{0, 0, 0}, {0, 0, -5}}));
+
+    // Zero direction
+    assert(!sphere.hit(rt::Ray{{0, 0, 0}, {0, 0, 0}}));
+
+    // Invalid radii
+    for (double radius : {
+        0.0,
+        -1.0,
+        std::numeric_limits<double>::infinity(),
+        std::numeric_limits<double>::quiet_NaN()
+    }) {
+        bool exceptionThrown = false;
+
+        try {
+            rt::Sphere invalid{{0, 0, 0}, radius};
+        } catch (const std::invalid_argument&) {
+            exceptionThrown = true;
+        }
+
+        assert(exceptionThrown);
+    }
+
+    std::cout << "[PASS] Sphere operations\n";
+}
+
 
 int main() {
-    testDotProduct();
+    generateSkyBackground();
     return 0;
 }

@@ -1,0 +1,51 @@
+//
+// Created by Daniel on 06/12/2026.
+//
+
+#ifndef DISTRIBUTEDRAYTRACER_SPHERE_HPP
+#define DISTRIBUTEDRAYTRACER_SPHERE_HPP
+#include "Vec3.hpp"
+#include <cmath>
+#include <stdexcept>
+#include "ray.hpp"
+
+namespace rt {
+    class Sphere {
+    private:
+        Vec3 center;
+        double radius;
+
+        static double validateSphere(const double radius) {
+            if (radius <= 0 || !std::isfinite(radius)) {
+                throw std::invalid_argument("Radius must be positive and finite");
+            }
+            return radius;
+        }
+    public:
+        Sphere(const Vec3& center, double radius) : center(center), radius(validateSphere(radius)) {}
+        [[nodiscard]] constexpr Vec3 getCenter() const noexcept { return center; }
+        [[nodiscard]] constexpr double getRadius() const noexcept { return radius; }
+
+        [[nodiscard]] bool hit(const Ray& ray) const noexcept{
+            const Vec3 oc = ray.getOrigin() - center;
+            const double a = ray.getDirection().lengthSquared();
+            const double b = 2.0 * oc.dot(ray.getDirection());
+            const double c = oc.lengthSquared() - radius*radius;
+
+            const double discriminant = b*b - 4*a*c;
+            if (discriminant < 0 || a == 0) {
+                return false;
+            }
+
+            const double sqrtD = std::sqrt(discriminant);
+
+            const double t1 = (-b - sqrtD) / (2.0 * a);
+            const double t2 = (-b + sqrtD) / (2.0 * a);
+
+            return t1 > 0.0 || t2 > 0.0;
+        }
+
+    };
+}
+
+#endif //DISTRIBUTEDRAYTRACER_SPHERE_HPP

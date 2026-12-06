@@ -4,7 +4,12 @@
 
 #include "../include/rt/renderer.hpp"
 
-rt::Color rt::rayColor(const Ray &ray) {
+#include "rt/sphere.hpp"
+
+rt::Color rt::rayColor(const Ray &ray, const Sphere& sphere) {
+    if (sphere.hit(ray)) {
+        return {1.0, 0.0, 0.0};
+    }
     const Vec3 dirNormalized(ray.getDirection().normalized());
     const double blendingFactor = 0.5*(dirNormalized.y+1);
 
