@@ -176,19 +176,19 @@ void renderScene() {
 
     world.add(std::make_unique<rt::Sphere>(
         rt::Vec3{0, 0, -1}, 0.5,
-        rt::Material{{0.8, 0.2, 0.2}}));
+        rt::Material{{0.8, 0.2, 0.2}, 0.5, 32.0}));
 
     world.add(std::make_unique<rt::Sphere>(
         rt::Vec3{-1, 0, -2}, 0.5,
-        rt::Material{{0.2, 0.8, 0.2}}));
+        rt::Material{{0.2, 0.8, 0.2}, 0.0, 1.0}));
 
     world.add(std::make_unique<rt::Sphere>(
         rt::Vec3{1, 0, -2}, 0.5,
-        rt::Material{{0.2, 0.2, 0.8}}));
+        rt::Material{{0.2, 0.2, 0.8}, 0.9, 128.0}));
 
     world.add(std::make_unique<rt::Sphere>(
         rt::Vec3{0, -100.5, -1}, 100.0,
-        rt::Material{{0.7, 0.7, 0.7}}));
+        rt::Material{{0.7, 0.7, 0.7}, 0.0, 1.0}));
 
     for (std::size_t y = 0; y < height; ++y) {
         for (std::size_t x = 0; x < width; ++x) {
@@ -260,6 +260,20 @@ void testHittableList() {
     assert(exceptionThrown);
 
     std::cout << "[PASS] HittableList operations\n";
+}
+void testReflection() {
+    constexpr rt::Vec3 normal{0, 1, 0};
+
+    constexpr auto r1 = rt::Vec3{1, -1, 0}.reflect(normal);
+    static_assert(r1.x == 1 && r1.y == 1 && r1.z == 0);
+
+    constexpr auto r2 = rt::Vec3{0, -1, 0}.reflect(normal);
+    static_assert(r2.x == 0 && r2.y == 1 && r2.z == 0);
+
+    constexpr auto r3 = rt::Vec3{1, 0, 0}.reflect(normal);
+    static_assert(r3.x == 1 && r3.y == 0 && r3.z == 0);
+
+    std::cout << "[PASS] Vector reflection\n";
 }
 
 int main() {

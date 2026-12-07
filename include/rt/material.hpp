@@ -9,6 +9,8 @@
 namespace rt {
     struct Material {
         Color albedo;
+        double specularStrength = 0.5;
+        double shininess = 32.0;
     };
 }
 

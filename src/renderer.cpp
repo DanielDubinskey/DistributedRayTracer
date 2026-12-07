@@ -16,12 +16,26 @@ rt::Color rt::rayColor(const Ray& ray, const Hittable& object) {
         double diffuseIntensity = std::max(0.0, record->normal.dot(lightDirection));
 
         const Ray shadowRay{record->point, lightDirection};
-        if (object.hit(shadowRay, 0.001, std::numeric_limits<double>::infinity())) {
+        const bool inShadow = object.hit(shadowRay, 0.001, std::numeric_limits<double>::infinity()).has_value();
+        if (inShadow) {
             diffuseIntensity = 0.0;
         }
 
+        double specularIntensity = 0.0;
+
+        if (!inShadow && diffuseIntensity > 0.0) {
+            const Vec3 viewDirection = -ray.getDirection().normalized();
+            const Vec3 reflectedLight = (-lightDirection).reflect(record->normal);
+            specularIntensity = record->material.specularStrength *
+                std::pow(
+                    std::max(0.0, reflectedLight.dot(viewDirection)),
+                    record->material.shininess
+                );
+        }
+
         const double finalIntensity = ambient + (1.0 - ambient) * diffuseIntensity;
-        return finalIntensity * baseColor;
+
+        return finalIntensity * baseColor + specularIntensity * Color{1.0, 1.0, 1.0};
     }
 
     const Vec3 dirNormalized = ray.getDirection().normalized();

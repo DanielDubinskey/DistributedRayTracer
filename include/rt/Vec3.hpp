@@ -78,6 +78,10 @@ namespace rt {
             return x*other.x + y*other.y + z*other.z;
         }
 
+        [[nodiscard]] constexpr Vec3 reflect(const Vec3& normal) const noexcept {
+            return *this - normal * (2.0 * dot(normal));
+        }
+
     };
 
     constexpr  Vec3 operator*(double const scalar, const Vec3& right) noexcept{
