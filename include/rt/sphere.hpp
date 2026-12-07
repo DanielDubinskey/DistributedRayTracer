@@ -10,6 +10,7 @@
 #include <stdexcept>
 #include "hittable.hpp"
 #include "hit_record.hpp"
+#include "material.hpp"
 #include "ray.hpp"
 
 namespace rt {
@@ -17,6 +18,7 @@ namespace rt {
     private:
         Vec3 center;
         double radius;
+        Material material;
 
         static double validateSphere(const double radius) {
             if (radius <= 0 || !std::isfinite(radius)) {
@@ -25,7 +27,7 @@ namespace rt {
             return radius;
         }
     public:
-        Sphere(const Vec3& center, double radius) : center(center), radius(validateSphere(radius)) {}
+        Sphere(const Vec3& center, double radius, const Material& material = Material{Color{0.8, 0.2, 0.2}}) : center(center), radius(validateSphere(radius)), material(material) {}
         [[nodiscard]] constexpr Vec3 getCenter() const noexcept { return center; }
         [[nodiscard]] constexpr double getRadius() const noexcept { return radius; }
 
@@ -58,7 +60,7 @@ namespace rt {
 
             const Vec3 point = ray.at(t);
 
-            return HitRecord{t, point, normalAt(point)};
+            return HitRecord{t, point, normalAt(point), material};
 
         }
 

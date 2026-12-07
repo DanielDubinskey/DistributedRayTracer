@@ -4,6 +4,7 @@
 
 #ifndef DISTRIBUTEDRAYTRACER_HIT_RECORD_HPP
 #define DISTRIBUTEDRAYTRACER_HIT_RECORD_HPP
+#include "material.hpp"
 #include "Vec3.hpp"
 
 namespace rt {
@@ -11,6 +12,7 @@ namespace rt {
         double t{};
         Vec3 point;
         Vec3 normal;
+        Material material;
     };
 }
 

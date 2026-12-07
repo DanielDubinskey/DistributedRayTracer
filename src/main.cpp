@@ -175,16 +175,20 @@ void renderScene() {
     rt::HittableList world;
 
     world.add(std::make_unique<rt::Sphere>(
-        rt::Vec3{0, 0, -1}, 0.5));
+        rt::Vec3{0, 0, -1}, 0.5,
+        rt::Material{{0.8, 0.2, 0.2}}));
 
     world.add(std::make_unique<rt::Sphere>(
-        rt::Vec3{-1, 0, -2}, 0.5));
+        rt::Vec3{-1, 0, -2}, 0.5,
+        rt::Material{{0.2, 0.8, 0.2}}));
 
     world.add(std::make_unique<rt::Sphere>(
-        rt::Vec3{1, 0, -2}, 0.5));
+        rt::Vec3{1, 0, -2}, 0.5,
+        rt::Material{{0.2, 0.2, 0.8}}));
 
     world.add(std::make_unique<rt::Sphere>(
-        rt::Vec3{0, -100.5, -1}, 100.0));
+        rt::Vec3{0, -100.5, -1}, 100.0,
+        rt::Material{{0.7, 0.7, 0.7}}));
 
     for (std::size_t y = 0; y < height; ++y) {
         for (std::size_t x = 0; x < width; ++x) {

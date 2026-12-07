@@ -2,13 +2,16 @@
 // Created by Daniel on 05/12/2026.
 //
 
-#include "../include/rt/renderer.hpp"
+#include "rt/renderer.hpp"
 #include "rt/hittable.hpp"
+#include <algorithm>
+#include <limits>
+
 rt::Color rt::rayColor(const Ray& ray, const Hittable& object) {
     if (const auto record = object.hit(ray, 0.001, std::numeric_limits<double>::infinity())) {
         constexpr double ambient = 0.15;
         static const Vec3 lightDirection = Vec3{-1, 1, 1}.normalized();
-        constexpr Color baseColor{0.8, 0.2, 0.2};
+        const Color& baseColor = record->material.albedo;
 
         double diffuseIntensity = std::max(0.0, record->normal.dot(lightDirection));
 
