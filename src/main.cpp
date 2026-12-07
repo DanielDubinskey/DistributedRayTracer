@@ -176,7 +176,7 @@ void renderScene() {
 
     world.add(std::make_unique<rt::Sphere>(
         rt::Vec3{0, 0, -1}, 0.5,
-        rt::Material{{0.8, 0.2, 0.2}, 0.5, 32.0}));
+        rt::Material{{0.8, 0.8, 0.8}, 0.5, 32.0, 0.5}));
 
     world.add(std::make_unique<rt::Sphere>(
         rt::Vec3{-1, 0, -2}, 0.5,

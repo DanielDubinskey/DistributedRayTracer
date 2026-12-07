@@ -11,6 +11,7 @@ namespace rt {
         Color albedo;
         double specularStrength = 0.5;
         double shininess = 32.0;
+        double reflectivity = 0.0;
     };
 }
 
