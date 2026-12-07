@@ -259,6 +259,6 @@ void testHittableList() {
 }
 
 int main() {
-    testHittableList();
+    renderScene();
     return 0;
 }
