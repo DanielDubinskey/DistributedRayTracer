@@ -59,8 +59,11 @@ namespace rt {
             }
 
             const Vec3 point = ray.at(t);
+            const Vec3 outwardNormal = normalAt(point);
+            const bool frontFace = ray.getDirection().dot(outwardNormal) < 0.0;
+            const Vec3 normal = frontFace ? outwardNormal : -outwardNormal;
 
-            return HitRecord{t, point, normalAt(point), material};
+            return HitRecord{t, point, normal, material, frontFace};
 
         }
 

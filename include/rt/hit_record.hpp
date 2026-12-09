@@ -13,6 +13,7 @@ namespace rt {
         Vec3 point;
         Vec3 normal;
         Material material;
+        bool frontFace = false;
     };
 }
 

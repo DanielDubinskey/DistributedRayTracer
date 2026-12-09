@@ -76,6 +76,18 @@ namespace rt {
 
             return rayColor(reflectedRay, world, depth - 1);
         }
+
+        Color calculateRefraction(const Ray& ray, const HitRecord& record, const Hittable& world, int depth) {
+            const double eta = record.frontFace? 1.0 / record.material.refractiveIndex : record.material.refractiveIndex;
+            const Vec3 incomingDirection  = ray.getDirection().normalized();
+            const auto refractedDirection = incomingDirection .refract(record.normal, eta);
+            if (!refractedDirection) {
+                return calculateReflection(ray, record, world, depth);
+            }
+            const Ray refractedRay{record.point, *refractedDirection};
+            return rayColor(refractedRay, world, depth - 1);
+
+        }
     }
 
     Color rayColor(const Ray& ray, const Hittable& world, int depth) {
@@ -92,13 +104,12 @@ namespace rt {
         const Color localColor = calculateLocalLighting(ray, *record, world);
 
         const double reflectivity = record->material.reflectivity;
+        const double transparency = record->material.transparency;
 
-        if (reflectivity == 0.0) {
-            return localColor;
-        }
 
-        const Color reflectedColor = calculateReflection(ray, *record, world, depth);
+        const Color reflectedColor = reflectivity > 0? calculateReflection(ray, *record, world, depth) : Color{0, 0, 0};
+        const Color refractedColor = transparency > 0? calculateRefraction(ray, *record, world, depth) : Color{0, 0, 0};
 
-        return (1.0 - reflectivity) * localColor + reflectivity * reflectedColor;
+        return (1.0 - reflectivity - transparency) * localColor + reflectivity * reflectedColor + transparency * refractedColor;
     }
 }

@@ -5,9 +5,13 @@
 #ifndef DISTRIBUTEDRAYTRACER_VEC3_H
 #define DISTRIBUTEDRAYTRACER_VEC3_H
 #include <cmath>
+#include <optional>
 #include <stdexcept>
+#include <algorithm>
 
 namespace rt {
+
+
     class Vec3 {
     public:
         double x, y, z;
@@ -63,6 +67,7 @@ namespace rt {
             z /= scalar;
             return *this;
         }
+
         [[nodiscard]] constexpr double lengthSquared() const noexcept {
             return dot(*this);
         }
@@ -80,6 +85,17 @@ namespace rt {
 
         [[nodiscard]] constexpr Vec3 reflect(const Vec3& normal) const noexcept {
             return *this - normal * (2.0 * dot(normal));
+        }
+
+        [[nodiscard]] std::optional<Vec3> refract(const Vec3& normal, double const eta) const noexcept {
+            const double cosTheta = std::min(-dot(normal), 1.0);
+            const Vec3 rPerpendicular = (*this + normal * cosTheta) * eta;
+            const double k = 1 - rPerpendicular.lengthSquared();
+            if (k < 0.0) {
+                return std::nullopt;
+            }
+            const Vec3 rParallel = normal * (-std::sqrt(k));
+            return rPerpendicular + rParallel;
         }
 
     };

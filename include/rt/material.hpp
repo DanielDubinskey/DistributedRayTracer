@@ -12,6 +12,8 @@ namespace rt {
         double specularStrength = 0.5;
         double shininess = 32.0;
         double reflectivity = 0.0;
+        double transparency = 0.0;
+        double refractiveIndex = 1.5;
     };
 }
 

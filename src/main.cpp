@@ -176,7 +176,7 @@ void renderScene() {
 
     world.add(std::make_unique<rt::Sphere>(
         rt::Vec3{0, 0, -1}, 0.5,
-        rt::Material{{0.8, 0.8, 0.8}, 0.5, 32.0, 0.5}));
+        rt::Material{{0.8, 0.8, 0.8}, 0.5, 32.0, 0.1, 0.9, 1.5}));
 
     world.add(std::make_unique<rt::Sphere>(
         rt::Vec3{-1, 0, -2}, 0.5,
@@ -274,6 +274,75 @@ void testReflection() {
     static_assert(r3.x == 1 && r3.y == 0 && r3.z == 0);
 
     std::cout << "[PASS] Vector reflection\n";
+}
+void testFrontFace() {
+    const rt::Sphere sphere{{0, 0, -1}, 0.5};
+
+    // Ray entering the sphere
+    auto hit = sphere.hit(
+        rt::Ray{{0, 0, 0}, {0, 0, -1}}, 0.001, 100.0
+    );
+
+    assert(hit.has_value());
+    assert(hit->frontFace);
+    assertVec3(hit->normal, {0, 0, 1});
+
+    // Ray exiting the sphere
+    hit = sphere.hit(
+        rt::Ray{{0, 0, -1}, {1, 0, 0}}, 0.001, 100.0
+    );
+
+    assert(hit.has_value());
+    assert(!hit->frontFace);
+    assertVec3(hit->normal, {-1, 0, 0});
+
+    // Tangent ray
+    hit = sphere.hit(
+        rt::Ray{{0.5, 0, 0}, {0, 0, -1}}, 0.001, 100.0
+    );
+
+    assert(hit.has_value());
+    assert(!hit->frontFace);
+    assertVec3(hit->normal, {-1, 0, 0});
+
+    std::cout << "[PASS] Surface orientation\n";
+}
+void testRefraction() {
+    const rt::Vec3 normal{0, 1, 0};
+
+    // Perpendicular incidence: air to glass
+    auto result = rt::Vec3{0, -1, 0}.refract(normal, 1.0 / 1.5);
+
+    assert(result.has_value());
+    assertVec3(*result, {0, -1, 0});
+
+    // Angled incidence: air to glass
+    const rt::Vec3 incoming{0.6, -0.8, 0};
+
+    result = incoming.refract(normal, 1.0 / 1.5);
+
+    assert(result.has_value());
+    assertVec3(*result, {0.4, -std::sqrt(0.84), 0});
+    assert(almostEqual(result->length(), 1.0));
+
+    // Identical refractive indices: no bending
+    result = incoming.refract(normal, 1.0);
+
+    assert(result.has_value());
+    assertVec3(*result, incoming);
+
+    // Glass to air: successful refraction
+    result = incoming.refract(normal, 1.5);
+
+    assert(result.has_value());
+    assertVec3(*result, {0.9, -std::sqrt(0.19), 0});
+
+    // Total internal reflection: glass to air
+    result = rt::Vec3{0.8, -0.6, 0}.refract(normal, 1.5);
+
+    assert(!result.has_value());
+
+    std::cout << "[PASS] Vector refraction\n";
 }
 
 int main() {
