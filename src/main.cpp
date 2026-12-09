@@ -190,16 +190,9 @@ void renderScene() {
         rt::Vec3{0, -100.5, -1}, 100.0,
         rt::Material{{0.7, 0.7, 0.7}, 0.0, 1.0}));
 
-    for (std::size_t y = 0; y < height; ++y) {
-        for (std::size_t x = 0; x < width; ++x) {
-            const rt::Ray ray = camera.getRay(x, y);
-            const rt::Color color = rt::rayColor(ray, world);
+    rt::render(image, camera, world, 16, 10);
 
-            image.setPixel(x, y, color);
-        }
-    }
-
-    rt::writePPM(image, "scene.ppm");
+    rt::writePPM(image, "scene_16x16.ppm.ppm");
 
     std::cout << "[PASS] Scene rendered successfully\n";
 }

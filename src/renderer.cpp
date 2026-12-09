@@ -9,6 +9,8 @@
 #include <limits>
 #include <cmath>
 
+#include "rt/camera.hpp"
+
 namespace rt {
     namespace {
 
@@ -88,6 +90,23 @@ namespace rt {
             return rayColor(refractedRay, world, depth - 1);
 
         }
+
+        Color samplePixel(const Camera& camera, const Hittable& world, const std::size_t x, const std::size_t y, const std::size_t samplesPerAxis,const int depth) {
+            Color accumulator{0,0,0};
+            for (std::size_t sy = 0; sy < samplesPerAxis; ++sy) {
+                const double offsetY = (sy + 0.5) / samplesPerAxis;
+
+                for (std::size_t sx = 0; sx < samplesPerAxis; ++sx) {
+                    const double offsetX = (sx + 0.5) / samplesPerAxis;
+                    const Ray ray = camera.getRay(x, y, offsetX, offsetY);
+                    accumulator += rayColor(ray, world, depth);
+                }
+            }
+
+            const double totalSamples = static_cast<double>(samplesPerAxis) * samplesPerAxis;
+
+            return accumulator / totalSamples;
+        }
     }
 
     Color rayColor(const Ray& ray, const Hittable& world, int depth) {
@@ -111,5 +130,17 @@ namespace rt {
         const Color refractedColor = transparency > 0? calculateRefraction(ray, *record, world, depth) : Color{0, 0, 0};
 
         return (1.0 - reflectivity - transparency) * localColor + reflectivity * reflectedColor + transparency * refractedColor;
+    }
+
+    void render(Image &image, const Camera &camera, const Hittable &world, const std::size_t samplesPerAxis, const int depth) {
+        if (samplesPerAxis == 0) {
+            throw std::invalid_argument("samplesPerAxis must be greater than zero");
+        }
+        for (std::size_t y = 0; y < image.getHeight(); ++y) {
+            for (std::size_t x = 0; x < image.getWidth(); ++x) {
+                const Color pixelColor = samplePixel(camera, world, x, y, samplesPerAxis, depth);
+                image.setPixel(x, y, pixelColor);
+            }
+        }
     }
 }

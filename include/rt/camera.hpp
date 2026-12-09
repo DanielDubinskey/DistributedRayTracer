@@ -28,15 +28,21 @@ namespace rt {
         }
     public:
         constexpr Camera(const std::size_t imageWidth, const std::size_t imageHeight): origin(0,0,0), imageWidth(imageWidth), imageHeight(imageHeight), focalLength(1.0), viewportHeight(2.0), viewportWidth(calculateViewportWidth(imageWidth, imageHeight)) {}
-        [[nodiscard]] constexpr  Ray getRay(std::size_t x, std::size_t y) const {
+
+        [[nodiscard]] constexpr  Ray getRay(std::size_t x, std::size_t y,const double offsetX = 0.5,const double offsetY = 0.5) const {
             if (x >= imageWidth || y >= imageHeight) {
                 throw std::out_of_range("x >= imageWidth or y >= imageHeight");
             }
+
+            if (!(0<= offsetX && offsetX < 1) || !(0<= offsetY && offsetY < 1)) {
+                throw std::out_of_range("offset must be in the range [0,1)");
+            }
+
             const double deltaX = viewportWidth / static_cast<double>(imageWidth);
             const double deltaY = viewportHeight / static_cast<double>(imageHeight);
 
-            const double Px = -viewportWidth/2 + (x+0.5) * deltaX;
-            const double Py = viewportHeight/2 - (y+0.5) * deltaY;
+            const double Px = -viewportWidth/2 + (x+offsetX) * deltaX;
+            const double Py = viewportHeight/2 - (y+offsetY) * deltaY;
             const double Pz = -focalLength;
 
             const Vec3 pixelPos(Px, Py, Pz);
