@@ -190,9 +190,9 @@ void renderScene() {
         rt::Vec3{0, -100.5, -1}, 100.0,
         rt::Material{{0.7, 0.7, 0.7}, 0.0, 1.0}));
 
-    rt::render(image, camera, world, 16, 10);
+    rt::render(image, camera, world, 4, 10);
 
-    rt::writePPM(image, "scene_16x16.ppm.ppm");
+    rt::writePPM(image, "scene_4x4.ppm.ppm");
 
     std::cout << "[PASS] Scene rendered successfully\n";
 }
