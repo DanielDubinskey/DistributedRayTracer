@@ -15,7 +15,7 @@ namespace rt {
     namespace {
 
         Color calculateBackground(const Ray& ray) {
-            const Vec3 dirNormalized = ray.getDirection().normalized();
+            const vec3 dirNormalized = ray.getDirection().normalized();
             const double blendingFactor = 0.5 * (dirNormalized.y + 1.0);
 
             constexpr Color white{1.0, 1.0, 1.0};
@@ -27,7 +27,7 @@ namespace rt {
 
         Color calculateLocalLighting(const Ray& ray, const HitRecord& record, const Hittable& world) {
             constexpr double ambient = 0.15;
-            static const Vec3 lightDirection = Vec3{-1, 1, 1}.normalized();
+            static const vec3 lightDirection = vec3{-1, 1, 1}.normalized();
 
             const Color& baseColor = record.material.albedo;
 
@@ -50,10 +50,10 @@ namespace rt {
             double specularIntensity = 0.0;
 
             if (!inShadow && diffuseIntensity > 0.0) {
-                const Vec3 viewDirection =
+                const vec3 viewDirection =
                     -ray.getDirection().normalized();
 
-                const Vec3 reflectedLight =
+                const vec3 reflectedLight =
                     (-lightDirection).reflect(record.normal);
 
                 specularIntensity = record.material.specularStrength *
@@ -71,7 +71,7 @@ namespace rt {
         }
 
         Color calculateReflection(const Ray& ray, const HitRecord& record, const Hittable& world, int depth) {
-            const Vec3 reflectedDirection =
+            const vec3 reflectedDirection =
                 ray.getDirection().normalized().reflect(record.normal);
 
             const Ray reflectedRay{record.point, reflectedDirection};
@@ -81,7 +81,7 @@ namespace rt {
 
         Color calculateRefraction(const Ray& ray, const HitRecord& record, const Hittable& world, int depth) {
             const double eta = record.frontFace? 1.0 / record.material.refractiveIndex : record.material.refractiveIndex;
-            const Vec3 incomingDirection  = ray.getDirection().normalized();
+            const vec3 incomingDirection  = ray.getDirection().normalized();
             const auto refractedDirection = incomingDirection .refract(record.normal, eta);
             if (!refractedDirection) {
                 return calculateReflection(ray, record, world, depth);

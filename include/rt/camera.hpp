@@ -7,12 +7,12 @@
 #include <cstddef>
 #include <stdexcept>
 #include "rt/ray.hpp"
-#include "rt/Vec3.hpp"
+#include "rt/vec3.hpp"
 
 namespace rt {
     class Camera {
     private:
-        Vec3 origin;
+        vec3 origin;
         std::size_t imageWidth;
         std::size_t imageHeight;
         double focalLength;
@@ -45,8 +45,8 @@ namespace rt {
             const double Py = viewportHeight/2 - (y+offsetY) * deltaY;
             const double Pz = -focalLength;
 
-            const Vec3 pixelPos(Px, Py, Pz);
-            const Vec3 rayDir(pixelPos - origin);
+            const vec3 pixelPos(Px, Py, Pz);
+            const vec3 rayDir(pixelPos - origin);
             return Ray(origin, rayDir);
         }
     };

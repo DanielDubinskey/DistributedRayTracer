@@ -12,53 +12,53 @@
 namespace rt {
 
 
-    class Vec3 {
+    class vec3 {
     public:
         double x, y, z;
-        constexpr Vec3() noexcept: x(0.0), y(0.0), z(0.0) {}
-        constexpr Vec3(double x, double y, double z) noexcept: x(x), y(y), z(z)  {}
-        constexpr Vec3 operator+(const Vec3 &v) const noexcept{
-            Vec3 result = *this;
+        constexpr vec3() noexcept: x(0.0), y(0.0), z(0.0) {}
+        constexpr vec3(double x, double y, double z) noexcept: x(x), y(y), z(z)  {}
+        constexpr vec3 operator+(const vec3 &v) const noexcept{
+            vec3 result = *this;
             result += v;
             return result;
         }
-        constexpr Vec3 operator-(const Vec3 &v) const noexcept{
-            Vec3 result = *this;
+        constexpr vec3 operator-(const vec3 &v) const noexcept{
+            vec3 result = *this;
             result -= v;
             return result;
         }
-        constexpr Vec3 operator-() const noexcept{
+        constexpr vec3 operator-() const noexcept{
             return {-x, -y, -z};
         }
-        constexpr Vec3 operator*(double const scalar) const noexcept{
-            Vec3 result = *this;
+        constexpr vec3 operator*(double const scalar) const noexcept{
+            vec3 result = *this;
             result *= scalar;
             return result;
         }
-        constexpr Vec3 operator/(double const scalar) const{
-            Vec3 result = *this;
+        constexpr vec3 operator/(double const scalar) const{
+            vec3 result = *this;
             result /= scalar;
             return result;
         }
-        constexpr Vec3& operator+=(const Vec3 &v) noexcept{
+        constexpr vec3& operator+=(const vec3 &v) noexcept{
             x += v.x;
             y += v.y;
             z += v.z;
             return *this;
         }
-        constexpr Vec3& operator-=(const Vec3 &v) noexcept{
+        constexpr vec3& operator-=(const vec3 &v) noexcept{
             x -= v.x;
             y -= v.y;
             z -= v.z;
             return *this;
         }
-        constexpr Vec3& operator*=(const double scalar) noexcept{
+        constexpr vec3& operator*=(const double scalar) noexcept{
             x *= scalar;
             y *= scalar;
             z *= scalar;
             return *this;
         }
-        constexpr Vec3& operator/=(const double scalar) {
+        constexpr vec3& operator/=(const double scalar) {
             if (scalar == 0.0) {
                 throw std::domain_error("Division by zero");
             }
@@ -75,32 +75,32 @@ namespace rt {
             return std::sqrt(lengthSquared());
         }
 
-        [[nodiscard]]  Vec3 normalized() const {
+        [[nodiscard]]  vec3 normalized() const {
             return *this/length();
         }
 
-        [[nodiscard]] constexpr double dot(const Vec3& other) const noexcept {
+        [[nodiscard]] constexpr double dot(const vec3& other) const noexcept {
             return x*other.x + y*other.y + z*other.z;
         }
 
-        [[nodiscard]] constexpr Vec3 reflect(const Vec3& normal) const noexcept {
+        [[nodiscard]] constexpr vec3 reflect(const vec3& normal) const noexcept {
             return *this - normal * (2.0 * dot(normal));
         }
 
-        [[nodiscard]] std::optional<Vec3> refract(const Vec3& normal, double const eta) const noexcept {
+        [[nodiscard]] std::optional<vec3> refract(const vec3& normal, double const eta) const noexcept {
             const double cosTheta = std::min(-dot(normal), 1.0);
-            const Vec3 rPerpendicular = (*this + normal * cosTheta) * eta;
+            const vec3 rPerpendicular = (*this + normal * cosTheta) * eta;
             const double k = 1 - rPerpendicular.lengthSquared();
             if (k < 0.0) {
                 return std::nullopt;
             }
-            const Vec3 rParallel = normal * (-std::sqrt(k));
+            const vec3 rParallel = normal * (-std::sqrt(k));
             return rPerpendicular + rParallel;
         }
 
     };
 
-    constexpr  Vec3 operator*(double const scalar, const Vec3& right) noexcept{
+    constexpr  vec3 operator*(double const scalar, const vec3& right) noexcept{
         return right * scalar;
     }
 

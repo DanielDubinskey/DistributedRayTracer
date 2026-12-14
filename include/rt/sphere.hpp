@@ -4,7 +4,7 @@
 
 #ifndef DISTRIBUTEDRAYTRACER_SPHERE_HPP
 #define DISTRIBUTEDRAYTRACER_SPHERE_HPP
-#include "Vec3.hpp"
+#include "vec3.hpp"
 #include <cmath>
 #include <optional>
 #include <stdexcept>
@@ -16,7 +16,7 @@
 namespace rt {
     class Sphere : public Hittable {
     private:
-        Vec3 center;
+        vec3 center;
         double radius;
         Material material;
 
@@ -27,12 +27,12 @@ namespace rt {
             return radius;
         }
     public:
-        Sphere(const Vec3& center, double radius, const Material& material = Material{Color{0.8, 0.2, 0.2}}) : center(center), radius(validateSphere(radius)), material(material) {}
-        [[nodiscard]] constexpr Vec3 getCenter() const noexcept { return center; }
+        Sphere(const vec3& center, double radius, const Material& material = Material{Color{0.8, 0.2, 0.2}}) : center(center), radius(validateSphere(radius)), material(material) {}
+        [[nodiscard]] constexpr vec3 getCenter() const noexcept { return center; }
         [[nodiscard]] constexpr double getRadius() const noexcept { return radius; }
 
         [[nodiscard]] std::optional<HitRecord> hit(const Ray& ray, const double tMin, const double tMax) const noexcept override{
-            const Vec3 oc = ray.getOrigin() - center;
+            const vec3 oc = ray.getOrigin() - center;
             const double a = ray.getDirection().lengthSquared();
             const double b = 2.0 * oc.dot(ray.getDirection());
             const double c = oc.lengthSquared() - radius*radius;
@@ -58,16 +58,16 @@ namespace rt {
                 }
             }
 
-            const Vec3 point = ray.at(t);
-            const Vec3 outwardNormal = normalAt(point);
+            const vec3 point = ray.at(t);
+            const vec3 outwardNormal = normalAt(point);
             const bool frontFace = ray.getDirection().dot(outwardNormal) < 0.0;
-            const Vec3 normal = frontFace ? outwardNormal : -outwardNormal;
+            const vec3 normal = frontFace ? outwardNormal : -outwardNormal;
 
             return HitRecord{t, point, normal, material, frontFace};
 
         }
 
-        [[nodiscard]] constexpr Vec3 normalAt(const Vec3& point) const noexcept{
+        [[nodiscard]] constexpr vec3 normalAt(const vec3& point) const noexcept{
             return (point - center)/radius;
         }
 

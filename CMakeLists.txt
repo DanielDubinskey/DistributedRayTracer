@@ -5,8 +5,20 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+include(FetchContent)
+
+FetchContent_Declare(
+        googletest
+        GIT_REPOSITORY https://github.com/google/googletest.git
+        GIT_TAG v1.17.0
+)
+
+FetchContent_MakeAvailable(googletest)
+
+enable_testing()
+
 add_library(rt_core STATIC
-        include/rt/vec3.hpp
+        include/rt/Vec3.hpp
         include/rt/color.hpp
         include/rt/image.hpp
         include/rt/ray.hpp
@@ -22,10 +34,26 @@ add_library(rt_core STATIC
         include/rt/renderer.hpp
 )
 
+target_include_directories(rt_core PUBLIC include)
 
 add_executable(DistributedRayTracer src/main.cpp
+)
 
+add_executable(rt_tests
+        tests/test_vec3.cpp
+        tests/test_image.cpp
+        tests/test_ray.cpp
+        tests/test_camera.cpp
+        tests/test_sphere.cpp
+        tests/test_hittable_list.cpp
+        tests/test_renderer.cpp
 )
 
 target_link_libraries(DistributedRayTracer PRIVATE rt_core)
-target_include_directories(rt_core PUBLIC include)
+target_link_libraries(rt_tests PRIVATE
+        rt_core
+        GTest::gtest_main
+)
+
+include(GoogleTest)
+gtest_discover_tests(rt_tests)

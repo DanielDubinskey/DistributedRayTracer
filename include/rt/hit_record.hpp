@@ -5,13 +5,13 @@
 #ifndef DISTRIBUTEDRAYTRACER_HIT_RECORD_HPP
 #define DISTRIBUTEDRAYTRACER_HIT_RECORD_HPP
 #include "material.hpp"
-#include "Vec3.hpp"
+#include "vec3.hpp"
 
 namespace rt {
     struct HitRecord {
         double t{};
-        Vec3 point;
-        Vec3 normal;
+        vec3 point;
+        vec3 normal;
         Material material;
         bool frontFace = false;
     };
