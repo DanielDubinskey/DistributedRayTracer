@@ -11,8 +11,6 @@
 #include "rt/renderer.hpp"
 #include "rt/sphere.hpp"
 
-
-
 int main() {
     return 0;
 }

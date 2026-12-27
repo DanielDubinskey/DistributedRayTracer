@@ -187,7 +187,7 @@ TEST(RendererTest, InvalidSampleCount) {
     const rt::HittableList world;
 
     EXPECT_THROW(
-        rt::render(image, camera, world, 0, 5),
+        rt::render(image, camera, world,{0, 5}),
         std::invalid_argument
     );
 }
@@ -197,7 +197,7 @@ TEST(RendererTest, SingleSampleRendering) {
     const rt::Camera camera{4, 3};
     const rt::HittableList world;
 
-    rt::render(image, camera, world, 1, 5);
+    rt::render(image, camera, world,{1, 5});
 
     for (std::size_t y = 0; y < image.getHeight(); ++y) {
         for (std::size_t x = 0; x < image.getWidth(); ++x) {
@@ -238,7 +238,7 @@ TEST(RendererTest, AntiAliasing) {
 
     const rt::Color expected = (c1 + c2 + c3 + c4) / 4.0;
 
-    rt::render(image, camera, world, 2, 5);
+    rt::render(image, camera, world, {2, 5});
 
     expectColor(image.getPixel(0, 0), expected);
 
@@ -262,8 +262,8 @@ TEST(RendererTest, DeterministicRendering) {
     world.add(std::make_unique<rt::Sphere>(
         rt::vec3{0, 0, -1}, 0.5));
 
-    rt::render(image1, camera, world, 4, 5);
-    rt::render(image2, camera, world, 4, 5);
+    rt::render(image1, camera, world, {4, 5});
+    rt::render(image2, camera, world, {4, 5});
 
     for (std::size_t y = 0; y < image1.getHeight(); ++y) {
         for (std::size_t x = 0; x < image1.getWidth(); ++x) {

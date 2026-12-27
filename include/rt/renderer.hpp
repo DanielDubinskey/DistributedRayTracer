@@ -8,12 +8,13 @@
 #include "color.hpp"
 #include "image.hpp"
 #include "ray.hpp"
+#include "render_settings.hpp"
 #include "sphere.hpp"
 
 
 namespace rt {
     [[nodiscard]] Color rayColor(const Ray& ray, const Hittable& object, int depth=10);
-    void render(Image& image, const Camera& camera, const Hittable& world, std::size_t samplesPerAxis = 1, int depth=5);
+    void render(Image& image, const Camera& camera, const Hittable& world, const RenderSettings& settings = RenderSettings{});
 }
 
 

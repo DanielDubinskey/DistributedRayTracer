@@ -91,19 +91,19 @@ namespace rt {
 
         }
 
-        Color samplePixel(const Camera& camera, const Hittable& world, const std::size_t x, const std::size_t y, const std::size_t samplesPerAxis,const int depth) {
+        Color samplePixel(const Camera& camera, const Hittable& world, const std::size_t x, const std::size_t y, const RenderSettings& settings) {
             Color accumulator{0,0,0};
-            for (std::size_t sy = 0; sy < samplesPerAxis; ++sy) {
-                const double offsetY = (sy + 0.5) / samplesPerAxis;
+            for (std::size_t sy = 0; sy < settings.samplesPerAxis; ++sy) {
+                const double offsetY = (sy + 0.5) / settings.samplesPerAxis;
 
-                for (std::size_t sx = 0; sx < samplesPerAxis; ++sx) {
-                    const double offsetX = (sx + 0.5) / samplesPerAxis;
+                for (std::size_t sx = 0; sx < settings.samplesPerAxis; ++sx) {
+                    const double offsetX = (sx + 0.5) / settings.samplesPerAxis;
                     const Ray ray = camera.getRay(x, y, offsetX, offsetY);
-                    accumulator += rayColor(ray, world, depth);
+                    accumulator += rayColor(ray, world, settings.maxDepth);
                 }
             }
 
-            const double totalSamples = static_cast<double>(samplesPerAxis) * samplesPerAxis;
+            const double totalSamples = static_cast<double>(settings.samplesPerAxis) * settings.samplesPerAxis;
 
             return accumulator / totalSamples;
         }
@@ -132,13 +132,11 @@ namespace rt {
         return (1.0 - reflectivity - transparency) * localColor + reflectivity * reflectedColor + transparency * refractedColor;
     }
 
-    void render(Image &image, const Camera &camera, const Hittable &world, const std::size_t samplesPerAxis, const int depth) {
-        if (samplesPerAxis == 0) {
-            throw std::invalid_argument("samplesPerAxis must be greater than zero");
-        }
+    void render(Image &image, const Camera &camera, const Hittable &world, const RenderSettings& settings) {
+        settings.validate();
         for (std::size_t y = 0; y < image.getHeight(); ++y) {
             for (std::size_t x = 0; x < image.getWidth(); ++x) {
-                const Color pixelColor = samplePixel(camera, world, x, y, samplesPerAxis, depth);
+                const Color pixelColor = samplePixel(camera, world, x, y, settings);
                 image.setPixel(x, y, pixelColor);
             }
         }

@@ -37,6 +37,7 @@ add_library(rt_core STATIC
 target_include_directories(rt_core PUBLIC include)
 
 add_executable(DistributedRayTracer src/main.cpp
+        include/rt/render_settings.hpp
 )
 
 add_executable(rt_tests
@@ -48,6 +49,7 @@ add_executable(rt_tests
         tests/test_hittable_list.cpp
         tests/test_renderer.cpp
         tests/test_material.cpp
+        tests/test_render_settings.cpp
 )
 
 target_link_libraries(DistributedRayTracer PRIVATE rt_core)
