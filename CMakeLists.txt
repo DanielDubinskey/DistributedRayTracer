@@ -47,6 +47,7 @@ add_executable(rt_tests
         tests/test_sphere.cpp
         tests/test_hittable_list.cpp
         tests/test_renderer.cpp
+        tests/test_material.cpp
 )
 
 target_link_libraries(DistributedRayTracer PRIVATE rt_core)

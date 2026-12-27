@@ -172,7 +172,7 @@ TEST(RendererTest, MixedMaterial) {
 
     const double intensity = 0.15 + 0.85 / std::sqrt(3.0);
 
-    const rt::Color localColor = intensity * material.albedo;
+    const rt::Color localColor = intensity * material.getAlbedo();
     const rt::Color reflectedColor{0.75, 0.85, 1.0};
 
     const rt::Color expected =

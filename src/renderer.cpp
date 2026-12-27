@@ -29,7 +29,7 @@ namespace rt {
             constexpr double ambient = 0.15;
             static const vec3 lightDirection = vec3{-1, 1, 1}.normalized();
 
-            const Color& baseColor = record.material.albedo;
+            const Color& baseColor = record.material.getAlbedo();
 
             double diffuseIntensity = std::max(
                 0.0, record.normal.dot(lightDirection)
@@ -56,10 +56,10 @@ namespace rt {
                 const vec3 reflectedLight =
                     (-lightDirection).reflect(record.normal);
 
-                specularIntensity = record.material.specularStrength *
+                specularIntensity = record.material.getSpecularStrength() *
                     std::pow(
                         std::max(0.0, reflectedLight.dot(viewDirection)),
-                        record.material.shininess
+                        record.material.getShininess()
                     );
             }
 
@@ -80,7 +80,7 @@ namespace rt {
         }
 
         Color calculateRefraction(const Ray& ray, const HitRecord& record, const Hittable& world, int depth) {
-            const double eta = record.frontFace? 1.0 / record.material.refractiveIndex : record.material.refractiveIndex;
+            const double eta = record.frontFace? 1.0 / record.material.getRefractiveIndex() : record.material.getRefractiveIndex();
             const vec3 incomingDirection  = ray.getDirection().normalized();
             const auto refractedDirection = incomingDirection .refract(record.normal, eta);
             if (!refractedDirection) {
@@ -122,8 +122,8 @@ namespace rt {
 
         const Color localColor = calculateLocalLighting(ray, *record, world);
 
-        const double reflectivity = record->material.reflectivity;
-        const double transparency = record->material.transparency;
+        const double reflectivity = record->material.getReflectivity();
+        const double transparency = record->material.getTransparency();
 
 
         const Color reflectedColor = reflectivity > 0? calculateReflection(ray, *record, world, depth) : Color{0, 0, 0};

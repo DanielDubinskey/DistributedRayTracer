@@ -163,13 +163,13 @@ TEST(SphereTest, MaterialPropagation) {
 
     ASSERT_TRUE(hit.has_value());
 
-    expectVec3(hit->material.albedo, 0.2, 0.4, 0.6);
+    expectVec3(hit->material.getAlbedo(), 0.2, 0.4, 0.6);
 
-    EXPECT_DOUBLE_EQ(hit->material.specularStrength, 0.8);
-    EXPECT_DOUBLE_EQ(hit->material.shininess, 64.0);
-    EXPECT_DOUBLE_EQ(hit->material.reflectivity, 0.2);
-    EXPECT_DOUBLE_EQ(hit->material.transparency, 0.7);
-    EXPECT_DOUBLE_EQ(hit->material.refractiveIndex, 1.5);
+    EXPECT_DOUBLE_EQ(hit->material.getSpecularStrength(), 0.8);
+    EXPECT_DOUBLE_EQ(hit->material.getShininess(), 64.0);
+    EXPECT_DOUBLE_EQ(hit->material.getReflectivity(), 0.2);
+    EXPECT_DOUBLE_EQ(hit->material.getTransparency(), 0.7);
+    EXPECT_DOUBLE_EQ(hit->material.getRefractiveIndex(), 1.5);
 }
 
 TEST(SphereTest, DefaultMaterial) {
@@ -180,11 +180,11 @@ TEST(SphereTest, DefaultMaterial) {
 
     ASSERT_TRUE(hit.has_value());
 
-    expectVec3(hit->material.albedo, 0.8, 0.2, 0.2);
+    expectVec3(hit->material.getAlbedo(), 0.8, 0.2, 0.2);
 
-    EXPECT_DOUBLE_EQ(hit->material.specularStrength, 0.5);
-    EXPECT_DOUBLE_EQ(hit->material.shininess, 32.0);
-    EXPECT_DOUBLE_EQ(hit->material.reflectivity, 0.0);
-    EXPECT_DOUBLE_EQ(hit->material.transparency, 0.0);
-    EXPECT_DOUBLE_EQ(hit->material.refractiveIndex, 1.5);
+    EXPECT_DOUBLE_EQ(hit->material.getSpecularStrength(), 0.5);
+    EXPECT_DOUBLE_EQ(hit->material.getShininess(), 32.0);
+    EXPECT_DOUBLE_EQ(hit->material.getReflectivity(), 0.0);
+    EXPECT_DOUBLE_EQ(hit->material.getTransparency(), 0.0);
+    EXPECT_DOUBLE_EQ(hit->material.getRefractiveIndex(), 1.5);
 }
