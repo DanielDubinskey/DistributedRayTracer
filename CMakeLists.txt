@@ -38,6 +38,8 @@ target_include_directories(rt_core PUBLIC include)
 
 add_executable(DistributedRayTracer src/main.cpp
         include/rt/render_settings.hpp
+        include/rt/scene.hpp
+        include/rt/directional_light.hpp
 )
 
 add_executable(rt_tests
@@ -50,6 +52,7 @@ add_executable(rt_tests
         tests/test_renderer.cpp
         tests/test_material.cpp
         tests/test_render_settings.cpp
+        tests/test_directional_light.cpp
 )
 
 target_link_libraries(DistributedRayTracer PRIVATE rt_core)
